@@ -1,8 +1,13 @@
 {
-  // Teman: a static site served from Cloudflare's network.
-  "name": "listen",
+  // Teman: a static site plus a tiny API for set suggestions, served from Cloudflare's network.
+  "name": "teman",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Stores suggestions. Wrangler creates this namespace on first deploy if it doesn't exist.
+  "kv_namespaces": [{ "binding": "SUGGESTIONS" }]
 }

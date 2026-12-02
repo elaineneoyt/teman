@@ -784,6 +784,7 @@ function suggest(){
         <textarea id="f-moment" placeholder="Deep work, too many tabs open"></textarea></label>
       <label for="f-time">Where the feeling is strongest, and the tempo if you know it (optional)
         <input type="text" id="f-time" placeholder="from 23:10, about 124 bpm"></label>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="f-site">Leave this empty</label><input type="text" id="f-site" tabindex="-1" autocomplete="off"></div>
       <label class="check" for="f-ok"><input type="checkbox" id="f-ok"> I'm the selector, or I'll check they're happy to be featured.</label>
       <p class="err" id="f-err" role="alert"></p>
       <button class="btn" type="submit">Send suggestion</button>
@@ -837,18 +838,13 @@ function caps(){
   return capsP;
 }
 async function emailSuggestion(item){
+  // Suggestions go to Teman's own inbox (a Cloudflare Worker), not a third-party service.
   try {
-    const r = await fetch("https://formsubmit.co/ajax/" + INBOX, {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify({
-        _subject: "New Teman suggestion: " + BY[item.mood].n,
-        _template: "table", _captcha: "false",
-        Set: item.url, Selector: item.who, Feeling: BY[item.mood].n, Moment: item.moment, Notes: item.time || "-", Sent: item.at
-      })
-    });
+    const hp = document.getElementById("f-site");
+    const r = await fetch("/api/suggest", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({url: item.url, who: item.who, mood: item.mood, moment: item.moment, time: item.time, website: hp ? hp.value : ""})});
     const j = await r.json().catch(() => ({}));
-    return r.ok && String(j.success) === "true";
+    return r.ok && j.ok === true;
   } catch { return false; }
 }
 async function saveSuggestion(item){
