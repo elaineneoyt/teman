@@ -18,7 +18,7 @@ Wrangler prints your address when it's done, something like
 
 ## Update it later
 
-Replace `public/index.html` with the new version, then run `npm run deploy` again.
+Replace `public/map.html` (the listening map and the set data) or `public/index.html` (the radio front page) with the new version, then run `npm run deploy` again.
 The address stays the same.
 
 ## Try it on your computer first
