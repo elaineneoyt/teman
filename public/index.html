@@ -36,6 +36,7 @@ nav i{font-style:normal;color:var(--ink)}
 .who{font-family:var(--display);font-weight:800;font-size:clamp(44px,7.5vw,88px);line-height:.95;letter-spacing:-.03em;margin:0;color:var(--ink);text-wrap:balance}
 .where{font-size:19px;margin:0;font-weight:500}
 .sound{color:var(--muted);margin:0;max-width:56ch}
+.cult{margin:2px 0 0;max-width:56ch;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-.6deg)}
 .tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink)}
 .tags span{border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff}
 .ctl{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
@@ -103,6 +104,9 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
+const NEWDAYS = 30;
+const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
+const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
 const playable = s => s.plat === "YouTube" ? !!ytId(s.url) : /soundcloud\.com\/[^/]+\/[^/?#]+/.test(s.url) && !/\/sets\//.test(s.url);
 let M = [], GROUPS = [], SETS = [], BY = {}, cur = null, queue = [], qi = 0, player = null, isPlaying = false, tick = 0, apiSC = null, apiYT = null;
 const stage = document.getElementById("stage"), row = document.getElementById("row"), scroller = document.getElementById("scroller");
@@ -134,9 +138,9 @@ function tune(id, user){
   document.documentElement.style.setProperty("--a", m.col);
   document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
   row.querySelectorAll(".f").forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-pressed", on); if (on && user !== "init") b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); });
-  const prim = shuffle(SETS.filter(s => s.p === id && playable(s)));
-  const also = shuffle(SETS.filter(s => s.p !== id && s.also.includes(id) && playable(s)));
-  queue = prim.concat(also); qi = 0;
+  /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
+  const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), old = here.filter(s => !s.added);
+  queue = here.filter(s => s.added).sort(byAdded).concat(shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id))); qi = 0;
   render();
 }
 function render(){
@@ -144,12 +148,13 @@ function render(){
   if (!s) { stage.innerHTML = `<p class="empty">No sets with a direct player in <b>${esc(m.n)}</b> yet. Try a neighbouring feeling below.</p>`; return; }
   const tags = [s.tex, s.setg, s.tod, s.bpm ? s.bpm + " bpm" : null].filter(Boolean);
   stage.innerHTML = `
-  <div class="disc" aria-hidden="true"><div class="vinyl"></div><div class="hole"></div><div class="label">${esc(m.n)}</div><span class="sticker s1">now spinning</span><span class="sticker s2">${esc(s.city)}</span><span class="spark a">✦</span><span class="spark b">✦</span></div>
+  <div class="disc" aria-hidden="true"><div class="vinyl"></div><div class="hole"></div><div class="label">${esc(m.n)}</div><span class="sticker s1">${isNew(s) ? "just added ✦" : "now spinning"}</span><span class="sticker s2">${esc(s.city)}</span><span class="spark a">✦</span><span class="spark b">✦</span></div>
   <div class="np">
     <div class="kicker">${esc(m.n)} · ${esc(m.l)}</div>
     <h1 class="who">${esc(s.n)}</h1>
     <p class="where">${esc(s.where)}</p>
     <p class="sound">${esc(s.sound)}</p>
+    ${s.cult ? `<p class="cult">${esc(s.cult)}</p>` : ""}
     <div class="tags"><span>${esc(s.city)}</span>${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <div class="ctl">
       <button class="play" id="play" type="button" aria-label="Play">▶</button>
@@ -217,7 +222,8 @@ document.addEventListener("keydown", e => {
   buildDial();
   const h = decodeURIComponent(location.hash.slice(1));
   if (["feelings","suggest","why"].includes(h)) { location.replace("/map.html#" + h); return; }
-  tune(BY[h] ? h : shuffle(M)[0].id, "init");
+  const newest = SETS.filter(s => s.added && playable(s) && BY[s.p]).sort(byAdded)[0];
+  tune(BY[h] ? h : newest ? newest.p : shuffle(M)[0].id, "init");
   const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
 })();
 </script>
