@@ -104,6 +104,8 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
+/* The set the front page opens on (when the link has no #feeling). Pin it with "top" in map.html so it plays first. */
+const OPEN_WITH = {url: "https://soundcloud.com/shutter-rhythms/suffyan_final", feeling: "club-dancing"};
 const NEWDAYS = 30;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
@@ -223,8 +225,9 @@ document.addEventListener("keydown", e => {
   buildDial();
   const h = decodeURIComponent(location.hash.slice(1));
   if (["feelings","suggest","why"].includes(h)) { location.replace("/map.html#" + h); return; }
+  const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
   const newest = SETS.filter(s => s.added && playable(s) && BY[s.p]).sort(byAdded)[0];
-  tune(BY[h] ? h : newest ? newest.p : shuffle(M)[0].id, "init");
+  tune(BY[h] ? h : opener ? OPEN_WITH.feeling : newest ? newest.p : shuffle(M)[0].id, "init");
   const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
 })();
 </script>
