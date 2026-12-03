@@ -139,8 +139,9 @@ function tune(id, user){
   document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
   row.querySelectorAll(".f").forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-pressed", on); if (on && user !== "init") b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); });
   /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
-  const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), old = here.filter(s => !s.added);
-  queue = here.filter(s => s.added).sort(byAdded).concat(shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id))); qi = 0;
+  const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), old = here.filter(s => !s.added && !(s.top && s.top.includes(id)));
+  const pin = s => !!(s.top && s.top.includes(id));
+  queue = here.filter(pin).concat(here.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id))); qi = 0;
   render();
 }
 function render(){
