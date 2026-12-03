@@ -105,7 +105,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
 /* The set the front page opens on (when the link has no #feeling). Pin it with "top" in map.html so it plays first. */
-const OPEN_WITH = {url: "https://soundcloud.com/shutter-rhythms/suffyan_final", feeling: "club-dancing"};
+const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-than-wax-6", feeling: "focused"};
 const NEWDAYS = 30;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
