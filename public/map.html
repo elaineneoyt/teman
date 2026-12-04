@@ -262,6 +262,21 @@ details.more .cult{color:var(--ink)}
 footer{border-top:2px dotted var(--line);color:var(--ink)}
 footer .badge{display:inline-block;margin-top:10px;background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;transform:rotate(2deg)}
 @media (prefers-reduced-motion:reduce){header nav a:hover,.go:hover,.pvbtn:hover,.chip:hover{animation:none}}
+/* artist spotlight */
+.spotintro{font-size:18px;color:var(--ink)}
+.spot{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:18px 20px 14px;margin:26px 0;transform:rotate(var(--tilt))}
+.spothead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spot h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(30px,6vw,42px);line-height:1;letter-spacing:-.03em;color:var(--ink);border:0}
+.spotcity{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;transform:rotate(3deg)}
+.spotnote{font-size:17px;color:var(--ink);margin:12px 0 10px}
+.spotsets{list-style:none;margin:0;padding:0;border-top:2px dotted var(--line)}
+.spotsets li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:2px dotted var(--line);margin:0}
+.spotwhere{font-size:15px;color:var(--paper)}
+.spotlinks{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.spotlinks a{color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff}
+.spotlinks a:hover{background:var(--lime)}
+.spotlinks .spotmood{background:var(--c)}
+@media (prefers-reduced-motion:reduce){.spot{transform:none}}
 </style>
 </head>
 <body>
@@ -271,7 +286,7 @@ footer .badge{display:inline-block;margin-top:10px;background:var(--lime);border
     <nav aria-label="Main">
       <a href="/">radio</a>
       <a href="#feelings" data-nav="feelings">feelings</a>
-      <a href="#suggest" data-nav="suggest">suggest a set</a>
+      <a href="#spotlight" data-nav="spotlight">spotlight</a>
       <a href="#why" data-nav="why">why</a>
     </nav>
   </header>
@@ -822,14 +837,13 @@ function mood(m){
     ${narrowHTML(prim.concat(also))}
     <h2 class="sec">carried by</h2>
     ${prim.length ? prim.map(s => card(s, m)).join("")
-      : `<div class="empty">Nobody carries this feeling as their main one yet. <a href="#suggest" data-mood="${m.id}">Know a set that sits with it?</a></div>`}
+      : `<div class="empty">Nobody carries this feeling as their main one yet.</div>`}
     ${also.length ? `<h2 class="sec">also holds this feeling</h2>${also.map(s => card(s, m)).join("")}` : ""}
     <h2 class="sec">drift to</h2>
     <div class="drift">
       <a class="chip" href="#${g.id}">${esc(g.n)}<i>gently · ${g.bpm}</i></a>
       <a class="chip" href="#${x.id}">${esc(x.n)}<i>a stretch · ${x.bpm}</i></a>
     </div>
-    <p class="cta">Know a set that feels like this? <a href="#suggest" data-mood="${m.id}">Suggest it</a>.</p>
   </section>`;
   mountScene(document.getElementById("sc"), {bpm: m.bpm, col: m.col, kick: kickFor(m), kind: KIND[m.id] || "wave"});
   wirePreviews(m);
@@ -961,17 +975,49 @@ function why(){
       <li>The selector is happy to be here.</li>
     </ul>
     <h2>Early days</h2>
-    <p>The first map was built from how each set describes itself. Some tags are first guesses that still need a proper listen. If one feels wrong, <a href="#suggest">tell us</a>.</p>
+    <p>The first map was built from how each set describes itself. Some tags are first guesses that still need a proper listen.</p>
   </section>`;
   mountScene(document.getElementById("sc"), {bpm: 80, col: "#EDE8DF", kick: .2, kind: "wave"});
+}
+/* ---------- artist spotlight: Elaine's own picks ---------- */
+const SPOTLIGHT = [
+  {n: "Dexter Colt", match: s => /Dexter Colt/.test(s.n),
+   note: "A DJ who plays funky sounds and made me cry."},
+  {n: "Suffyan", match: s => s.n === "Suffyan",
+   note: "A man dedicated to his craft and his heart. A deeply inspiring local pioneer in the scene, with lots of respect, pushing out a sound that's all his own."},
+  {n: "Kin Leonn", match: s => s.n === "Kin Leonn",
+   note: "My favourite ambient DJ ever. Incredibly humble and talented, with lots of heart and dedication to his craft. A great dinner partner too."},
+  {n: "kindergarchy", match: s => /softlanding-006/.test(s.url),
+   note: "Wide-open and tender, with a light step."}
+];
+function spotlight(){
+  const card = (a, i) => {
+    const sets = SETS.filter(a.match);
+    const city = sets.length ? sets[0].city : "";
+    return `<article class="spot" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
+      <div class="spothead"><h2>${esc(a.n)}</h2>${city ? `<span class="spotcity">${esc(city)}</span>` : ""}</div>
+      <p class="spotnote">${esc(a.note)}</p>
+      <ul class="spotsets">${sets.map(s => { const m = BY[s.p];
+        return `<li><span class="spotwhere">${esc(s.where)}</span>
+          <span class="spotlinks">${m ? `<a class="spotmood" href="#${m.id}" style="--c:${m.col}">${esc(m.n)}</a>` : ""}<a href="${esc(s.url)}" target="_blank" rel="noopener">listen on ${esc(s.plat)} ↗</a></span></li>`; }).join("")}</ul>
+    </article>`;
+  };
+  app.innerHTML = `<section class="view prose spotview">
+    <div class="scene" id="sc"></div>
+    <h1>Artist spotlight</h1>
+    <p class="spotintro">Artists I've met in person and heard play live. They're incredibly humble, and they don't run ads or promos on their pages. I've gone up to each of them and told them how their music made me feel.</p>
+    ${SPOTLIGHT.map(card).join("")}
+  </section>`;
+  mountScene(document.getElementById("sc"), {bpm: 96, col: "#D4FA5E", kick: .3, kind: "wave"});
 }
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   document.querySelectorAll("nav a").forEach(a => a.removeAttribute("aria-current"));
-  const navKey = h === "suggest" || h === "why" ? h : "feelings";
+  if (h === "suggest") { location.replace("#spotlight"); return; }
+  const navKey = h === "spotlight" || h === "why" ? h : "feelings";
   document.querySelector(`nav a[data-nav="${navKey}"]`).setAttribute("aria-current", "page");
   stopPreview(); clearTimeout(bloomTimer); bloomId = "";
-  if (BY[h]) mood(BY[h]); else if (h === "suggest") suggest(); else if (h === "why") why(); else home();
+  if (BY[h]) mood(BY[h]); else if (h === "spotlight") spotlight(); else if (h === "why") why(); else home();
   scrollTo({top: 0, behavior: "auto"});
 }
 document.addEventListener("click", e => { const a = e.target.closest("a[data-mood]"); if (a) preMood = a.dataset.mood; else if (e.target.closest('a[href="#suggest"]')) preMood = ""; });

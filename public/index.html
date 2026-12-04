@@ -90,7 +90,7 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 <div class="wrap" id="root">
   <header>
     <a class="mark" href="/">Teman</a>
-    <nav aria-label="More"><a href="/map.html#feelings">the map</a><i>·</i><a href="/map.html#suggest">suggest a set</a><i>·</i><a href="/map.html#why">why</a></nav>
+    <nav aria-label="More"><a href="/map.html#feelings">the map</a><i>·</i><a href="/map.html#spotlight">spotlight</a><i>·</i><a href="/map.html#why">why</a></nav>
   </header>
   <div class="ticker" aria-hidden="true"><div><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just vibes</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just vibes</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span></div></div>
   <main class="stage" id="stage" aria-live="polite"><p class="empty">tuning…</p></main>
@@ -231,7 +231,7 @@ document.addEventListener("keydown", e => {
   try { await loadData(); } catch { stage.innerHTML = `<p class="empty">The map didn't load. <a href="/map.html">Open the map instead</a></p>`; return; }
   buildDial();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (["feelings","suggest","why"].includes(h)) { location.replace("/map.html#" + h); return; }
+  if (["feelings","suggest","spotlight","why"].includes(h)) { location.replace("/map.html#" + h); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
   const newest = SETS.filter(s => s.added && playable(s) && BY[s.p]).sort(byAdded)[0];
   tune(BY[h] ? h : opener ? OPEN_WITH.feeling : newest ? newest.p : shuffle(M)[0].id, "init");
