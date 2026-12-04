@@ -103,6 +103,7 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ytStart = u => +((u || "").match(/[?&#]t=(\d+)s?\b/) || [0, 0])[1]; // a ?t= in the link starts the set there
 const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
 /* The set the front page opens on (when the link has no #feeling). Pin it with "top" in map.html so it plays first. */
 const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-than-wax-6", feeling: "focused"};
@@ -194,7 +195,7 @@ function start(){
   if (s.plat === "YouTube") {
     slot.innerHTML = `<div class="yt" id="ytp"></div>`;
     loadYT().then(YT => {
-      const p = new YT.Player("ytp", {host: "https://www.youtube-nocookie.com", videoId: ytId(s.url), playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1},
+      const p = new YT.Player("ytp", {host: "https://www.youtube-nocookie.com", videoId: ytId(s.url), playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, start: ytStart(s.url)},
         events: {onReady: e => { player = {kind: "yt", p: e.target, destroy: () => e.target.destroy()}; e.target.playVideo(); },
           onStateChange: e => { if (e.data === 1) { setPlaying(true); note.textContent = "playing on this page"; clearInterval(tick); tick = setInterval(() => { try { const d = p.getDuration(); if (d) setProg(p.getCurrentTime() / d); } catch {} }, 500); }
             else if (e.data === 2) { setPlaying(false); } else if (e.data === 0) { next(true); } },
