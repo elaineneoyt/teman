@@ -103,7 +103,12 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const ytStart = u => +((u || "").match(/[?&#]t=(\d+)s?\b/) || [0, 0])[1]; // a ?t= in the link starts the set there
+/* Start time from a link: ?t=3300s, &t=3300, #t=1:09, #t=1m9s all work. */
+const startSec = u => { const m = (u || "").match(/[?&#]t=([\dhms:]+)/); if (!m) return 0; const v = m[1];
+  if (v.includes(":")) return v.split(":").reduce((a, x) => a * 60 + (+x || 0), 0);
+  const h = v.match(/(\d+)h/), mi = v.match(/(\d+)m/), se = v.match(/(\d+)s?$/);
+  return (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (se && !/[hm]$/.test(v) ? +se[1] : 0); };
+const ytStart = startSec;
 const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
 /* The set the front page opens on (when the link has no #feeling). Pin it with "top" in map.html so it plays first. */
 const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-than-wax-6", feeling: "focused"};
@@ -202,12 +207,13 @@ function start(){
           onError: () => { note.textContent = "this one won't play here. Skipping on…"; setTimeout(() => next(true), 1500); }}});
     }).catch(() => { note.textContent = "the YouTube player didn't load. Use the link instead."; });
   } else {
-    const u = s.url.replace("//m.soundcloud.com", "//soundcloud.com").split("?")[0], col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim().replace("#", "");
+    const u = s.url.replace("//m.soundcloud.com", "//soundcloud.com").split(/[?#]/)[0], from = startSec(s.url) * 1000, col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim().replace("#", "");
     slot.innerHTML = `<iframe class="sc" title="${esc(s.n)} on SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23${col}&auto_play=true&visual=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false"></iframe>`;
     loadSC().then(SC => {
       const w = SC.Widget(slot.querySelector("iframe"));
       player = {kind: "sc", w, destroy: () => { try { w.pause(); } catch {} slot.innerHTML = ""; }};
-      w.bind(SC.Widget.Events.PLAY, () => { setPlaying(true); note.textContent = "playing on this page"; });
+      let jumped = !from;
+      w.bind(SC.Widget.Events.PLAY, () => { setPlaying(true); note.textContent = "playing on this page"; if (!jumped) { jumped = true; w.seekTo(from); } });
       w.bind(SC.Widget.Events.PAUSE, () => setPlaying(false));
       w.bind(SC.Widget.Events.PLAY_PROGRESS, e => setProg(e.relativePosition));
       w.bind(SC.Widget.Events.FINISH, () => next(true));
