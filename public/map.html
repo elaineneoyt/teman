@@ -1006,7 +1006,7 @@ function spotlight(){
   app.innerHTML = `<section class="view prose spotview">
     <div class="scene" id="sc"></div>
     <h1>Artist spotlight</h1>
-    <p class="spotintro">Artists I've met in person and heard play live. Each of them carries a lot of heart, talent, skill, humility and generosity. They don't play for follower counts, hype or ego. Even more impressive, none of them run ads: their social media presence is purely organic. They don't lean on the party-lifestyle image to look cool, either. The music does the talking. Every time I've gone up to one of them and told them how their music made me feel, they've answered with the same kindness: "This is why I play."</p>
+    <p class="spotintro">Artists I've met in person and heard play live. Each of them carries a lot of heart, talent, skill, humility and generosity. They don't play for follower counts, hype or ego. Even more impressive, none of them run ads: their social media presence is purely organic. Every time I've gone up to one of them and told them how their music made me feel, they've answered with the same kindness: "This is why I play."</p>
     ${SPOTLIGHT.map(card).join("")}
   </section>`;
   mountScene(document.getElementById("sc"), {bpm: 96, col: "#D4FA5E", kick: .3, kind: "wave"});
